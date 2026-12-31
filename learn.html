@@ -1,285 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="Computer Guide — Search and learn about computers, hardware, programming, networking, artificial intelligence, cybersecurity, and modern technology."
-    >
-
-    <title>Learn | Computer Guide</title>
-
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Computer Guide — Search and learn about computers, hardware, programming, networking, artificial intelligence, cybersecurity, and modern technology.">
+  <title>Learn | Computer Guide</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-    <!-- =====================================================
-         NAVIGATION
-    ====================================================== -->
-
-    <nav>
-
-        <a href="index.html">
-            Home
-        </a>
-
-        <a
-            href="learn.html"
-            class="active"
-        >
-            Learn
-        </a>
-
-    </nav>
-
-
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
-
-    <header>
-
-        <h1>
-            Computer Guide
-        </h1>
-
-        <p>
-            Search, explore, and understand how computers
-            and modern technology work.
-        </p>
-
-    </header>
-
-
-    <main>
-
-
-        <!-- =================================================
-             SEARCH
-        ================================================== -->
-
-        <section class="search-section">
-
-            <h2>
-                🔎 What Do You Want to Learn?
-            </h2>
-
-            <p>
-                Search for a computer or technology topic.
-            </p>
-
-
-            <div class="search-box">
-
-                <input
-                    type="search"
-                    id="topicSearch"
-                    placeholder="Try: RAM, CPU, Wi-Fi, DNS, Linux..."
-                    autocomplete="off"
-                    aria-label="Search computer topics"
-                >
-
-                <button
-                    type="button"
-                    onclick="searchTopics()"
-                >
-                    Search
-                </button>
-
-            </div>
-
-
-            <p
-                id="searchStatus"
-                class="search-status"
-            >
-                Explore computer and technology topics.
-            </p>
-
-        </section>
-
-
-
-        <!-- =================================================
-             SEARCH RESULTS
-             
-             These are intentionally ABOVE the popular
-             topics so search results are easier to find.
-        ================================================== -->
-
-        <section>
-
-            <div
-                id="searchResults"
-                class="search-results"
-            ></div>
-
-        </section>
-
-
-
-        <!-- =================================================
-             TOPIC VIEWER
-             
-             Full definitions and explanations appear here
-             after the user selects a topic.
-        ================================================== -->
-
-        <section>
-
-            <div
-                id="topicViewer"
-                class="lesson"
-            >
-
-                <h2>
-                    Welcome to the Computer Guide
-                </h2>
-
-                <p>
-                    Search above to find something you want
-                    to understand, or choose a popular topic.
-                </p>
-
-                <p>
-                    Every topic is designed to explain not
-                    only what something is, but how it works,
-                    why it matters, and where you encounter it
-                    in the real world.
-                </p>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- =================================================
-             POPULAR TOPICS
-             
-             This now comes AFTER the search results and
-             topic information.
-        ================================================== -->
-
-        <section>
-
-            <h2>
-                🔥 Explore Popular Topics
-            </h2>
-
-            <p>
-                Browse popular areas of computer and
-                technology knowledge.
-            </p>
-
-
-            <div class="categories">
-
-
-                <!-- Computers -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Computers')"
-                >
-                    💻 Computers
-                </button>
-
-
-                <!-- Operating Systems -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Operating Systems')"
-                >
-                    🖥️ Operating Systems
-                </button>
-
-
-                <!-- Internet & Networking -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Internet & Networking')"
-                >
-                    🌐 Internet & Networking
-                </button>
-
-
-                <!-- Programming -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Programming')"
-                >
-                    💻 Programming
-                </button>
-
-
-                <!-- Programming & Data -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Programming & Data')"
-                >
-                    🗄️ Programming & Data
-                </button>
-
-
-                <!-- Artificial Intelligence -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Artificial Intelligence')"
-                >
-                    🤖 Artificial Intelligence
-                </button>
-
-
-                <!-- Modern Technology -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Modern Technology')"
-                >
-                    ⚙️ Modern Technology
-                </button>
-
-
-                <!-- Cybersecurity -->
-
-                <button
-                    type="button"
-                    onclick="showCategory('Cybersecurity')"
-                >
-                    🔐 Cybersecurity
-                </button>
-
-
-            </div>
-
-        </section>
-
-
-    </main>
-
-
-    <!-- =====================================================
-         JAVASCRIPT
-    ====================================================== -->
-
-    <script src="script.js"></script>
-
+<body class="learn-page">
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="brand" href="index.html" aria-label="Computer Guide home"><span class="brand-mark">CG</span><span>Computer Guide</span></a>
+    <div class="nav-links"><a href="index.html">Home</a><a class="active" href="learn.html" aria-current="page">Learn <span aria-hidden="true">↗</span></a></div>
+  </nav>
+  <header class="learn-hero"><div class="learn-hero-inner"><p class="eyebrow"><span class="eyebrow-dot"></span> The knowledge base</p><h1>What would you like<br><span>to understand?</span></h1><p>Search a topic, browse a category, and follow the connections between ideas.</p></div></header>
+  <main>
+    <section class="search-section" aria-labelledby="learn-search-title">
+      <div class="search-kicker">Search the guide</div><h2 id="learn-search-title">Start with a question.</h2><p>Find a clear explanation for a computer or technology concept.</p>
+      <div class="search-box" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" id="topicSearch" placeholder="Try: RAM, CPU, Wi-Fi, DNS, Linux..." autocomplete="off" aria-label="Search computer topics"><button type="button" onclick="searchTopics()">Search <span aria-hidden="true">→</span></button></div>
+      <div class="search-meta"><p id="searchStatus" class="search-status" role="status" aria-live="polite">Explore computer and technology topics.</p><a href="#browse-title" class="browse-jump">Browse categories ↓</a></div>
+    </section>
+
+    <section class="results-section" aria-label="Search results"><div id="searchResults" class="search-results"></div></section>
+
+    <section class="viewer-section" aria-label="Topic information"><div id="topicViewer" class="lesson"><div class="welcome-panel"><span class="welcome-icon" aria-hidden="true">✦</span><p class="eyebrow">Your guide is ready</p><h2>Choose a place to begin.</h2><p>Search above or browse a category below. Each topic explains what it is, how it works, why it matters, and where you encounter it in the real world.</p></div></div></section>
+
+    <section class="browse-section" aria-labelledby="browse-title"><div class="section-heading"><p class="eyebrow">Browse the guide</p><h2 id="browse-title">Explore by category</h2><p>Start broad, then follow the ideas that interest you.</p></div><div class="categories">
+      <button type="button" onclick="showCategory('Computers')"><span>💻</span>Computers</button><button type="button" onclick="showCategory('Operating Systems')"><span>🖥️</span>Operating Systems</button><button type="button" onclick="showCategory('Internet &amp; Networking')"><span>🌐</span>Internet &amp; Networking</button><button type="button" onclick="showCategory('Programming')"><span>💻</span>Programming</button><button type="button" onclick="showCategory('Programming &amp; Data')"><span>🗄️</span>Programming &amp; Data</button><button type="button" onclick="showCategory('Artificial Intelligence')"><span>🤖</span>Artificial Intelligence</button><button type="button" onclick="showCategory('Modern Technology')"><span>⚙️</span>Modern Technology</button><button type="button" onclick="showCategory('Cybersecurity')"><span>🔐</span>Cybersecurity</button>
+    </div></section>
+  </main>
+  <footer><div class="footer-content"><div class="footer-brand"><h2>Computer Guide</h2><p>Clear explanations for a more understandable digital world.</p></div><div class="footer-links"><a href="index.html">Home</a><a href="learn.html">Learn</a></div></div><div class="footer-bottom"><p>© 2026 Computer Guide</p><p>Learn. Explore. Understand technology.</p></div></footer>
+  <script src="topic-content.js"></script>
+  <script src="script.js"></script>
 </body>
-
 </html>

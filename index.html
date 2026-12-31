@@ -1,609 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="Computer Guide helps you learn computers, programming, networking, artificial intelligence, cybersecurity, and modern technology."
-    >
-
-    <title>Computer Guide | Learn Computers & Technology</title>
-
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Computer Guide helps you learn computers, programming, networking, artificial intelligence, cybersecurity, and modern technology.">
+  <title>Computer Guide | Learn Computers & Technology</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-<nav>
-
-    <a href="index.html">Home</a>
-
-    <a href="learn.html">Learn</a>
-
-</nav>
-
-
-<header class="hero">
-
-    <div class="hero-content">
-
-        <div class="hero-badge">
-            COMPUTER GUIDE
-        </div>
-
-        <h1>
-            Learn How Technology Works
-        </h1>
-
-        <p>
-            Explore computers, programming, networking,
-            artificial intelligence, cybersecurity,
-            and modern technology through clear,
-            useful explanations.
-        </p>
-
-
-        <div class="home-search">
-
-            <label for="homeSearch">
-                What do you want to learn?
-            </label>
-
-            <div class="search-box">
-
-                <input
-                    type="text"
-                    id="homeSearch"
-                    placeholder="Search CPU, Python, Wi-Fi, AI, cybersecurity..."
-                    autocomplete="off"
-                >
-
-                <button
-                    type="button"
-                    onclick="searchFromHome()"
-                >
-                    Search
-                </button>
-
-            </div>
-
-            <p class="search-hint">
-                Search the Computer Guide knowledge base.
-            </p>
-
-        </div>
-
+<body class="home-page">
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="brand" href="index.html" aria-label="Computer Guide home"><span class="brand-mark">CG</span><span>Computer Guide</span></a>
+    <div class="nav-links">
+      <a class="active" href="index.html" aria-current="page">Home</a>
+      <a href="learn.html">Learn <span aria-hidden="true">↗</span></a>
     </div>
+  </nav>
 
-</header>
-
-
-<main>
-
-
-    <!-- FEATURED TOPICS -->
-
-    <section class="home-section">
-
-        <div class="section-heading">
-
-            <span>START HERE</span>
-
-            <h2>
-                Featured Topics
-            </h2>
-
-            <p>
-                Learn the technology concepts that
-                form the foundation of modern computing.
-            </p>
-
+  <header class="home-hero">
+    <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
+    <div class="hero-content">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> A clearer way to understand technology</p>
+      <h1>Make sense of<br><span>how technology works.</span></h1>
+      <p class="hero-lede">Explore computers, programming, networking, AI, cybersecurity, and modern technology through explanations that are useful from the first read.</p>
+      <div class="home-search" role="search">
+        <label for="homeSearch">What do you want to learn?</label>
+        <div class="search-box home-search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="homeSearch" placeholder="Search CPU, Python, Wi-Fi, AI..." autocomplete="off">
+          <button type="button" onclick="searchFromHome()">Search <span aria-hidden="true">→</span></button>
         </div>
+        <p class="search-hint">Search the Computer Guide knowledge base, or browse a starting point below.</p>
+      </div>
+      <div class="hero-trust" aria-label="Guide highlights"><span>Plain-language explanations</span><span>Built for curious minds</span><span>Free to explore</span></div>
+    </div>
+  </header>
 
-
-        <div class="topic-grid">
-
-
-            <button
-                class="topic-card"
-                onclick="openLearnTopic('cpu')"
-            >
-
-                <div class="topic-icon">
-                    🖥️
-                </div>
-
-                <h3>
-                    CPU
-                </h3>
-
-                <p>
-                    Learn how the processor performs
-                    instructions and runs programs.
-                </p>
-
-            </button>
-
-
-            <button
-                class="topic-card"
-                onclick="openLearnTopic('programming')"
-            >
-
-                <div class="topic-icon">
-                    💻
-                </div>
-
-                <h3>
-                    Programming
-                </h3>
-
-                <p>
-                    Understand how programmers create
-                    software and solve problems with code.
-                </p>
-
-            </button>
-
-
-            <button
-                class="topic-card"
-                onclick="openLearnTopic('internet')"
-            >
-
-                <div class="topic-icon">
-                    🌐
-                </div>
-
-                <h3>
-                    Internet
-                </h3>
-
-                <p>
-                    Discover how computers communicate
-                    across networks around the world.
-                </p>
-
-            </button>
-
-
-            <button
-                class="topic-card"
-                onclick="openLearnTopic('artificial-intelligence')"
-            >
-
-                <div class="topic-icon">
-                    🤖
-                </div>
-
-                <h3>
-                    Artificial Intelligence
-                </h3>
-
-                <p>
-                    Learn how AI systems process information,
-                    recognize patterns, and generate results.
-                </p>
-
-            </button>
-
-
-            <button
-                class="topic-card"
-                onclick="openLearnTopic('cybersecurity')"
-            >
-
-                <div class="topic-icon">
-                    🔐
-                </div>
-
-                <h3>
-                    Cybersecurity
-                </h3>
-
-                <p>
-                    Understand how computers, networks,
-                    and information are protected.
-                </p>
-
-            </button>
-
-
-            <button
-                class="topic-card"
-                onclick="openLearnTopic('linux')"
-            >
-
-                <div class="topic-icon">
-                    🐧
-                </div>
-
-                <h3>
-                    Linux
-                </h3>
-
-                <p>
-                    Explore one of the most important
-                    operating systems in technology.
-                </p>
-
-            </button>
-
-
-        </div>
-
+  <main>
+    <section class="home-section featured-section" aria-labelledby="featured-title">
+      <div class="section-heading"><p class="eyebrow">Start here</p><h2 id="featured-title">Build your foundation</h2><p>Begin with the concepts that connect everything else in computing.</p></div>
+      <div class="topic-grid">
+        <button class="topic-card" onclick="openLearnTopic('cpu')"><span class="topic-icon">🖥️</span><span><h3>CPU</h3><p>How the processor performs instructions and runs programs.</p></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        <button class="topic-card" onclick="openLearnTopic('programming')"><span class="topic-icon">💻</span><span><h3>Programming</h3><p>How programmers create software and solve problems with code.</p></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        <button class="topic-card" onclick="openLearnTopic('internet')"><span class="topic-icon">🌐</span><span><h3>Internet</h3><p>How computers communicate across networks around the world.</p></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        <button class="topic-card" onclick="openLearnTopic('artificial-intelligence')"><span class="topic-icon">🤖</span><span><h3>Artificial Intelligence</h3><p>How AI systems process information, recognize patterns, and generate results.</p></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        <button class="topic-card" onclick="openLearnTopic('cybersecurity')"><span class="topic-icon">🔐</span><span><h3>Cybersecurity</h3><p>How computers, networks, and information are protected.</p></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        <button class="topic-card" onclick="openLearnTopic('linux')"><span class="topic-icon">🐧</span><span><h3>Linux</h3><p>Explore one of the most important operating systems in technology.</p></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+      </div>
     </section>
 
-
-
-    <!-- POPULAR TOPICS -->
-
-    <section class="home-section">
-
-        <div class="section-heading">
-
-            <span>EXPLORE</span>
-
-            <h2>
-                Popular Topics
-            </h2>
-
-            <p>
-                Jump into some of the concepts people
-                commonly want to understand.
-            </p>
-
-        </div>
-
-
-        <div class="popular-grid">
-
-
-            <button
-                onclick="openLearnTopic('ram')"
-            >
-                🧠 RAM
-            </button>
-
-
-            <button
-                onclick="openLearnTopic('gpu')"
-            >
-                🎮 GPU
-            </button>
-
-
-            <button
-                onclick="openLearnTopic('wifi')"
-            >
-                📡 Wi-Fi
-            </button>
-
-
-            <button
-                onclick="openLearnTopic('dns')"
-            >
-                🌐 DNS
-            </button>
-
-
-            <button
-                onclick="openLearnTopic('databases')"
-            >
-                🗄️ Databases
-            </button>
-
-
-            <button
-                onclick="openLearnTopic('cloud-computing')"
-            >
-                ☁️ Cloud Computing
-            </button>
-
-
-        </div>
-
+    <section class="home-section popular-section" aria-labelledby="popular-title">
+      <div class="section-heading section-heading-row"><div><p class="eyebrow">Explore</p><h2 id="popular-title">Popular topics</h2><p>Jump into concepts people commonly want to understand.</p></div><a class="text-link" href="learn.html">View the full guide <span aria-hidden="true">→</span></a></div>
+      <div class="popular-grid">
+        <button onclick="openLearnTopic('ram')"><span>🧠</span>RAM</button><button onclick="openLearnTopic('gpu')"><span>🎮</span>GPU</button><button onclick="openLearnTopic('wifi')"><span>📡</span>Wi-Fi</button><button onclick="openLearnTopic('dns')"><span>🌐</span>DNS</button><button onclick="openLearnTopic('databases')"><span>🗄️</span>Databases</button><button onclick="openLearnTopic('cloud-computing')"><span>☁️</span>Cloud Computing</button>
+      </div>
     </section>
 
-
-
-    <!-- CATEGORIES -->
-
-    <section class="home-section categories-section">
-
-        <div class="section-heading">
-
-            <span>BROWSE</span>
-
-            <h2>
-                Explore by Category
-            </h2>
-
-            <p>
-                Choose an area of technology and start
-                exploring related topics.
-            </p>
-
-        </div>
-
-
-        <div class="category-grid">
-
-
-            <a href="learn.html?category=Computers">
-
-                <div class="category-icon">
-                    🖥️
-                </div>
-
-                <div>
-                    <h3>
-                        Computers & Hardware
-                    </h3>
-
-                    <p>
-                        CPUs, RAM, GPUs, storage,
-                        motherboards, and more.
-                    </p>
-                </div>
-
-            </a>
-
-
-            <a href="learn.html?category=Operating%20Systems">
-
-                <div class="category-icon">
-                    ⚙️
-                </div>
-
-                <div>
-                    <h3>
-                        Operating Systems
-                    </h3>
-
-                    <p>
-                        Windows, Linux, macOS,
-                        kernels, processes, and more.
-                    </p>
-                </div>
-
-            </a>
-
-
-            <a href="learn.html?category=Internet%20%26%20Networking">
-
-                <div class="category-icon">
-                    🌐
-                </div>
-
-                <div>
-                    <h3>
-                        Internet & Networking
-                    </h3>
-
-                    <p>
-                        IP addresses, DNS, routers,
-                        Wi-Fi, servers, and networks.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <a href="learn.html?category=Programming%20%26%20Data">
-
-                <div class="category-icon">
-                    💻
-                </div>
-
-                <div>
-                    <h3>
-                        Programming & Data
-                    </h3>
-
-                    <p>
-                        Programming, algorithms,
-                        databases, APIs, and data.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <a href="learn.html?category=Artificial%20Intelligence">
-
-                <div class="category-icon">
-                    🤖
-                </div>
-
-                <div>
-                    <h3>
-                        AI & Modern Technology
-                    </h3>
-
-                    <p>
-                        Artificial intelligence,
-                        machine learning, cloud, and IoT.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <a href="learn.html?category=Cybersecurity">
-
-                <div class="category-icon">
-                    🔐
-                </div>
-
-                <div>
-                    <h3>
-                        Cybersecurity
-                    </h3>
-
-                    <p>
-                        Learn the fundamentals of
-                        protecting systems and information.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-        </div>
-
+    <section class="home-section categories-section" aria-labelledby="categories-title">
+      <div class="section-heading"><p class="eyebrow">Browse by subject</p><h2 id="categories-title">Find your next rabbit hole</h2><p>Choose an area of technology and start exploring related topics.</p></div>
+      <div class="category-grid">
+        <a href="learn.html?category=Computers"><span class="category-icon">🖥️</span><span><h3>Computers &amp; Hardware</h3><p>CPUs, RAM, GPUs, storage, motherboards, and more.</p></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+        <a href="learn.html?category=Operating%20Systems"><span class="category-icon">⚙️</span><span><h3>Operating Systems</h3><p>Windows, Linux, macOS, kernels, processes, and more.</p></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+        <a href="learn.html?category=Internet%20%26%20Networking"><span class="category-icon">🌐</span><span><h3>Internet &amp; Networking</h3><p>IP addresses, DNS, routers, Wi-Fi, servers, and networks.</p></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+        <a href="learn.html?category=Programming%20%26%20Data"><span class="category-icon">💻</span><span><h3>Programming &amp; Data</h3><p>Programming, algorithms, databases, APIs, and data.</p></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+        <a href="learn.html?category=Artificial%20Intelligence"><span class="category-icon">🤖</span><span><h3>AI &amp; Modern Technology</h3><p>Artificial intelligence, machine learning, cloud, and IoT.</p></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+        <a href="learn.html?category=Cybersecurity"><span class="category-icon">🔐</span><span><h3>Cybersecurity</h3><p>Learn the fundamentals of protecting systems and information.</p></span><span class="card-arrow" aria-hidden="true">↗</span></a>
+      </div>
     </section>
 
+    <section class="about-section"><div><p class="eyebrow">About Computer Guide</p><h2>Technology doesn't have to be confusing.</h2><p>Computer Guide is a growing knowledge base designed to make computers and technology easier to understand.</p><p>Look up a concept and learn what it is, how it works, why it matters, and where it is used in the real world.</p><a class="primary-button" href="learn.html">Explore the knowledge base <span aria-hidden="true">→</span></a></div><div class="about-mark" aria-hidden="true">CG<span>Learn<br>understand<br>connect.</span></div></section>
+  </main>
 
-
-    <!-- ABOUT COMPUTER GUIDE -->
-
-    <section class="about-section">
-
-        <div>
-
-            <span>
-                ABOUT COMPUTER GUIDE
-            </span>
-
-            <h2>
-                Technology doesn't have to be confusing.
-            </h2>
-
-            <p>
-                Computer Guide is a growing knowledge base
-                designed to make computers and technology
-                easier to understand.
-            </p>
-
-            <p>
-                Instead of searching through complicated
-                documentation, you can look up a concept
-                and learn what it is, how it works, why it
-                matters, and where it is used in the real world.
-            </p>
-
-            <a
-                class="primary-button"
-                href="learn.html"
-            >
-                Explore the Knowledge Base
-            </a>
-
-        </div>
-
-    </section>
-
-
-</main>
-
-
-
-<footer>
-
-    <p>
-        © 2026 Computer Guide
-    </p>
-
-    <p>
-        Learn. Explore. Understand technology.
-    </p>
-
-</footer>
-
-
-
-<script src="script.js"></script>
-
-
-<script>
-
-/*
-=====================================================
-   COMPUTER GUIDE
-   HOMEPAGE SEARCH CONNECTION
-=====================================================
-*/
-
-function searchFromHome() {
-
-    const input =
-        document.getElementById("homeSearch");
-
-    const query =
-        input.value.trim();
-
-    if (!query) {
-
-        window.location.href = "learn.html";
-
-        return;
-    }
-
-    window.location.href =
-        "learn.html?search=" +
-        encodeURIComponent(query);
-
-}
-
-
-/*
-=====================================================
-   HOMEPAGE TOPIC CONNECTION
-=====================================================
-*/
-
-function openLearnTopic(topic) {
-
-    window.location.href =
-        "learn.html?topic=" +
-        encodeURIComponent(topic);
-
-}
-
-
-/*
-=====================================================
-   ENTER KEY SEARCH
-=====================================================
-*/
-
-const homeSearch =
-    document.getElementById("homeSearch");
-
-if (homeSearch) {
-
-    homeSearch.addEventListener(
-        "keydown",
-        function(event) {
-
-            if (event.key === "Enter") {
-
-                searchFromHome();
-
-            }
-
-        }
-    );
-
-}
-
-</script>
-
-
+  <footer><div class="footer-content"><div class="footer-brand"><h2>Computer Guide</h2><p>Clear explanations for a more understandable digital world.</p></div><div class="footer-links"><a href="index.html">Home</a><a href="learn.html">Learn</a></div></div><div class="footer-bottom"><p>© 2026 Computer Guide</p><p>Learn. Explore. Understand technology.</p></div></footer>
+  <script src="script.js"></script>
+  <script>
+    function searchFromHome() { const input = document.getElementById("homeSearch"); const query = input.value.trim(); window.location.href = query ? "learn.html?search=" + encodeURIComponent(query) : "learn.html"; }
+    function openLearnTopic(topic) { window.location.href = "learn.html?topic=" + encodeURIComponent(topic); }
+    document.getElementById("homeSearch").addEventListener("keydown", function(event) { if (event.key === "Enter") searchFromHome(); });
+  </script>
 </body>
-
 </html>

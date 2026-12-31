@@ -3335,524 +3335,182 @@ const topics = {
 /* =========================================================
    COMPUTER GUIDE
    CLEAN SEARCH + TOPIC + CATEGORY ENGINE
-   The original 113-topic database above is preserved.
 ========================================================= */
 
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-function normalizeSearchText(value) {
-    return String(value ?? "")
-        .toLowerCase()
-        .trim()
-        .replace(/[_-]+/g, " ")
-        .replace(/&/g, " and ")
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, " ");
-}
-
-function tokenizeSearch(value) {
-    return normalizeSearchText(value).split(" ").filter(Boolean);
-}
-
-
-/* Small edit-distance helper makes common typos searchable without libraries. */
-function searchEditDistance(a, b) {
-    a = String(a || "");
-    b = String(b || "");
-    if (Math.abs(a.length - b.length) > 2) return 99;
-    let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
-    for (let i = 1; i <= a.length; i++) {
-        const current = [i];
-        for (let j = 1; j <= b.length; j++) {
-            current[j] = Math.min(
-                current[j - 1] + 1,
-                previous[j] + 1,
-                previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-            );
+/* Optional content extensions are loaded before script.js on the enhanced build. */
+if (typeof topicEnrichment !== "undefined" && topicEnrichment && typeof topicEnrichment === "object") {
+    Object.keys(topicEnrichment).forEach(id => {
+        if (id && topicEnrichment[id] && typeof topicEnrichment[id] === "object" && topics[id]) {
+            Object.assign(topics[id], topicEnrichment[id]);
         }
-        previous = current;
-    }
+    });
+}
+if (typeof newTopics !== "undefined" && newTopics && typeof newTopics === "object") {
+    Object.keys(newTopics).forEach(id => {
+        if (id && newTopics[id] && typeof newTopics[id] === "object") topics[id] = newTopics[id];
+    });
+}
+
+const TOPIC_RESULT_LIMIT = 24;
+const topicAliases = {
+    "artificial intelligence": "artificial-intelligence", ai: "artificial-intelligence",
+    internet: "internet", programming: "programming", database: "database", databases: "database",
+    "data base": "database", sql: "sql", "wi fi": "wifi", "wireless internet": "wifi",
+    cloud: "cloud-computing", "operating system": "operating-system", computer: "computer-science",
+    computers: "computer-science", servers: "computer-server", server: "computer-server",
+    github: "version-control", "version control": "version-control", technology: "technology",
+    linux: "linux", "gnu linux": "linux"
+};
+const relatedAliases = { servers: "computer-server", server: "computer-server", github: "version-control", computers: "computer-science" };
+const guideState = { kind: "all", value: "", entries: [], visibleCount: TOPIC_RESULT_LIMIT };
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+function normalizeSearchText(value) {
+    return String(value ?? "").toLowerCase().trim().replace(/[_-]+/g, " ").replace(/&/g, " and ").replace(/[^\w\s]/g, "").replace(/\s+/g, " ");
+}
+function tokenizeSearch(value) { return normalizeSearchText(value).split(" ").filter(Boolean); }
+function searchEditDistance(a, b) {
+    a = String(a || ""); b = String(b || ""); if (Math.abs(a.length - b.length) > 2) return 99;
+    let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const current = [i]; for (let j = 1; j <= b.length; j++) current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); previous = current; }
     return previous[b.length];
 }
-
-function getSearchableFields(id, topic) {
-    return {
-        id: normalizeSearchText(id),
-        title: normalizeSearchText(topic.title || id),
-        category: normalizeSearchText(topic.category || ""),
-        keywords: (Array.isArray(topic.keywords) ? topic.keywords : []).map(normalizeSearchText)
-    };
-}
-
-/* Common names used by homepage buttons and searches. */
-const topicAliases = {
-    "artificial intelligence": "artificial-intelligence",
-    "ai": "artificial-intelligence",
-    "internet": "internet",
-    "programming": "programming",
-    "database": "database",
-    "databases": "database",
-    "data base": "database",
-    "wi fi": "wifi",
-    "wireless internet": "wifi",
-    "cloud": "cloud-computing",
-    "operating system": "operating-system",
-    "computer": "computers"
-};
-
+function getSearchableFields(id, topic) { return { id: normalizeSearchText(id), title: normalizeSearchText(topic.title || id), category: normalizeSearchText(topic.category || ""), keywords: (Array.isArray(topic.keywords) ? topic.keywords : []).map(normalizeSearchText) }; }
 function findTopicId(value) {
-    const raw = String(value ?? "").trim();
-    if (!raw) return null;
-
+    const raw = String(value ?? "").trim(); if (!raw) return null;
     if (Object.prototype.hasOwnProperty.call(topics, raw)) return raw;
-
-    const normalized = normalizeSearchText(raw);
-    const alias = topicAliases[normalized];
-    if (alias && Object.prototype.hasOwnProperty.call(topics, alias)) return alias;
-
+    const normalized = normalizeSearchText(raw), alias = topicAliases[normalized];
+    if (alias && topics[alias]) return alias;
     const entries = Object.entries(topics);
-    const exact = entries.find(([id, topic]) =>
-        normalizeSearchText(id) === normalized ||
-        normalizeSearchText(topic.title) === normalized ||
-        (topic.keywords || []).some(word => normalizeSearchText(word) === normalized)
-    );
-    if (exact) return exact[0];
-
-    const partial = entries.find(([id, topic]) =>
-        normalizeSearchText(id).includes(normalized) ||
-        normalizeSearchText(topic.title).includes(normalized) ||
-        (topic.keywords || []).some(word => normalizeSearchText(word).includes(normalized))
-    );
-    return partial ? partial[0] : null;
+    const exact = entries.find(([id, topic]) => normalizeSearchText(id) === normalized || normalizeSearchText(topic.title) === normalized || (topic.keywords || []).some(word => normalizeSearchText(word) === normalized));
+    return exact ? exact[0] : null;
 }
-
+function resolveRelatedId(value) {
+    const raw = String(value ?? "").trim(), normalized = normalizeSearchText(raw);
+    const mapped = relatedAliases[normalized] || topicAliases[normalized] || raw;
+    return topics[mapped] ? mapped : (findTopicId(raw) || null);
+}
 function createTopicCard(id, topic) {
     if (!topic) return "";
-    const title = escapeHTML(topic.title || id);
-    const category = escapeHTML(topic.category || "Technology");
-    const icon = escapeHTML(topic.icon || "💻");
-    const answer = escapeHTML(topic.quickAnswer || "Open this topic to learn more.");
-    const safeId = escapeHTML(id);
-
-    return `
-        <article class="topic-card" data-topic="${safeId}" role="button" tabindex="0"
-            aria-label="Learn about ${title}"
-            onclick="openTopic('${safeId}')"
-            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTopic('${safeId}');}">
-            <div class="topic-card-icon">${icon}</div>
-            <div class="topic-card-content">
-                <span class="topic-card-category">${category}</span>
-                <h3>${title}</h3>
-                <p>${answer}</p>
-                <span class="topic-card-link">Learn More →</span>
-            </div>
-        </article>`;
+    const title = escapeHTML(topic.title || id), category = escapeHTML(topic.category || "Technology"), icon = escapeHTML(topic.icon || "💻"), answer = escapeHTML(topic.quickAnswer || "Open this topic to learn more."), safeId = escapeHTML(id);
+    return `<button type="button" class="topic-card" data-topic-id="${safeId}" aria-label="Learn about ${title}"><span class="topic-card-icon" aria-hidden="true">${icon}</span><span class="topic-card-content"><span class="topic-card-category">${category}</span><h3>${title}</h3><p>${answer}</p><span class="topic-card-link">Learn More →</span></span></button>`;
 }
-
 function calculateSearchScore(id, topic, query) {
-    const q = normalizeSearchText(query);
-    if (!q) return 0;
-    const fields = getSearchableFields(id, topic);
-    const tokens = tokenizeSearch(q);
-    let score = 0;
-
-    // Strongest matches first: exact topic ID/title/keyword.
-    if (fields.id === q) score += 1500;
-    if (fields.title === q) score += 1800;
-    if (fields.keywords.includes(q)) score += 1600;
-    if (fields.title.startsWith(q)) score += 850;
-    if (fields.id.startsWith(q)) score += 700;
-    if (fields.title.includes(q)) score += 600;
-    if (fields.id.includes(q)) score += 450;
-    fields.keywords.forEach(word => {
-        if (word === q) score += 1000;
-        else if (word.startsWith(q)) score += 500;
-        else if (word.includes(q)) score += 350;
-    });
-
-    // Reward each useful word match, so multi-word searches work naturally.
-    for (const word of tokens) {
-        if (fields.title.split(" ").includes(word)) score += 180;
-        else if (fields.title.includes(word)) score += 100;
-        if (fields.id.includes(word)) score += 80;
-        if (fields.keywords.some(keyword => keyword.split(" ").includes(word))) score += 90;
-        else if (fields.keywords.some(keyword => keyword.includes(word))) score += 55;
-        if (fields.category.includes(word)) score += 25;
-    }
-
-    // Typo tolerance for short terms such as "cpi" -> CPU and "wfi" -> Wi-Fi.
-    if (q.length >= 3 && score === 0) {
-        const candidates = [fields.title, fields.id, ...fields.keywords];
-        const candidateWords = candidates.flatMap(value => value.split(" "));
-        const bestDistance = Math.min(...candidateWords
-            .filter(word => Math.abs(word.length - q.length) <= 2)
-            .map(word => searchEditDistance(q, word)), 99);
-        if (bestDistance === 1) score += 65;
-        else if (bestDistance === 2 && q.length >= 6) score += 25;
-    }
+    const q = normalizeSearchText(query); if (!q) return 0; const fields = getSearchableFields(id, topic), tokens = tokenizeSearch(q); let score = 0;
+    if (fields.id === q) score += 1500; if (fields.title === q) score += 1800; if (fields.keywords.includes(q)) score += 1600;
+    if (fields.title.startsWith(q)) score += 850; if (fields.id.startsWith(q)) score += 700; if (fields.title.includes(q)) score += 600; if (fields.id.includes(q)) score += 450;
+    fields.keywords.forEach(word => { if (word === q) score += 1000; else if (word.startsWith(q)) score += 500; else if (word.includes(q)) score += 350; });
+    tokens.forEach(word => { if (fields.title.split(" ").includes(word)) score += 180; else if (fields.title.includes(word)) score += 100; if (fields.id.includes(word)) score += 80; if (fields.keywords.some(k => k.split(" ").includes(word))) score += 90; else if (fields.keywords.some(k => k.includes(word))) score += 55; if (fields.category.includes(word)) score += 25; });
+    if (q.length >= 3 && score === 0) { const words = [fields.title, fields.id, ...fields.keywords].flatMap(v => v.split(" ")); const distance = Math.min(...words.filter(w => Math.abs(w.length - q.length) <= 2).map(w => searchEditDistance(q, w)), 99); if (distance === 1) score += 65; else if (distance === 2 && q.length >= 6) score += 25; }
     return score;
 }
-
-function setSearchStatus(message) {
-    const status = document.getElementById("searchStatus");
-    if (status) {
-        status.style.display = "";
-        status.textContent = message;
-    }
-}
-
-function resetViewer() {
-    const viewer = document.getElementById("topicViewer");
-    if (!viewer) return;
-    viewer.innerHTML = `
-        <div class="lesson">
-            <h2>Welcome to the Computer Guide</h2>
-            <p>Search above to find something you want to understand, or choose a topic below.</p>
-            <p>Every topic explains what it is, how it works, why it matters, and where you encounter it in the real world.</p>
-        </div>`;
-}
-
-function renderResults(entries, emptyMessage) {
-    const results = document.getElementById("searchResults");
-    if (!results) return;
+function setSearchStatus(message) { const node = document.getElementById("searchStatus"); if (node) { node.style.display = ""; node.textContent = message; } }
+function resetViewer() { const viewer = document.getElementById("topicViewer"); if (viewer) { viewer.style.display = "none"; viewer.innerHTML = ""; } }
+function renderResults(entries, emptyMessage, options = {}) {
+    const results = document.getElementById("searchResults"); if (!results) return;
+    const visible = options.limit === 0 ? entries : entries.slice(0, options.limit || guideState.visibleCount);
     results.style.display = "";
-    if (!entries.length) {
-        results.innerHTML = `
-            <div class="no-results">
-                <div class="no-results-icon">🔎</div>
-                <h3>No topics found</h3>
-                <p>${escapeHTML(emptyMessage || "Try another search or category.")}</p>
-            </div>`;
-        setSearchStatus("0 topics found");
-        return;
-    }
-    results.innerHTML = entries.map(([id, topic]) => createTopicCard(id, topic)).join("");
-    setSearchStatus(`${entries.length} ${entries.length === 1 ? "topic" : "topics"} found`);
+    if (!entries.length) { results.innerHTML = `<div class="no-results"><div class="no-results-icon" aria-hidden="true">🔎</div><h3>No topics found</h3><p>${escapeHTML(emptyMessage || "Try another search or category.")}</p></div>`; setSearchStatus("0 topics found"); return; }
+    results.innerHTML = visible.map(([id, topic]) => createTopicCard(id, topic)).join("");
+    if (visible.length < entries.length) results.insertAdjacentHTML("beforeend", `<button type="button" class="show-more" data-show-more>Show more topics (${entries.length - visible.length} remaining)</button>`);
+    const suffix = visible.length < entries.length ? ` Showing ${visible.length} of ${entries.length}.` : "";
+    setSearchStatus(`${entries.length} ${entries.length === 1 ? "topic" : "topics"} found${suffix}`);
 }
-
 function ensureSuggestionBox() {
-    const input = document.getElementById("topicSearch");
-    if (!input) return null;
-    let box = document.getElementById("topicSuggestions");
-    if (box) return box;
-
-    box = document.createElement("div");
-    box.id = "topicSuggestions";
-    box.className = "topic-suggestions";
-    box.setAttribute("role", "listbox");
-    box.setAttribute("aria-label", "Suggested topics");
-    Object.assign(box.style, {
-        display: "none", position: "relative", zIndex: "20", marginTop: "6px",
-        border: "1px solid var(--border-color, #344054)", borderRadius: "12px",
-        overflow: "hidden", background: "var(--card-background, #0b1220)",
-        boxShadow: "0 10px 24px rgba(0,0,0,.22)"
-    });
-    const searchBox = input.closest(".search-box");
-    if (searchBox && searchBox.parentNode) searchBox.insertAdjacentElement("afterend", box);
-    else input.insertAdjacentElement("afterend", box);
-    input.setAttribute("aria-autocomplete", "list");
-    input.setAttribute("aria-controls", "topicSuggestions");
-    input.setAttribute("aria-expanded", "false");
-    return box;
+    const input = document.getElementById("topicSearch"); if (!input) return null; let box = document.getElementById("topicSuggestions"); if (box) return box;
+    box = document.createElement("div"); box.id = "topicSuggestions"; box.className = "topic-suggestions"; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Suggested topics");
+    Object.assign(box.style, { display: "none", position: "relative", zIndex: "20", marginTop: "6px", border: "1px solid currentColor", borderRadius: "12px", overflow: "hidden", background: "Canvas", color: "CanvasText", boxShadow: "0 10px 24px rgba(0,0,0,.22)" });
+    const searchBox = input.closest(".search-box"); if (searchBox && searchBox.parentNode) searchBox.insertAdjacentElement("afterend", box); else input.insertAdjacentElement("afterend", box);
+    input.setAttribute("aria-autocomplete", "list"); input.setAttribute("aria-controls", "topicSuggestions"); input.setAttribute("aria-expanded", "false"); return box;
 }
-
-function hideTopicSuggestions() {
-    const box = document.getElementById("topicSuggestions");
-    const input = document.getElementById("topicSearch");
-    if (box) { box.style.display = "none"; box.innerHTML = ""; }
-    if (input) input.setAttribute("aria-expanded", "false");
-}
-
+function hideTopicSuggestions() { const box = document.getElementById("topicSuggestions"), input = document.getElementById("topicSearch"); if (box) { box.style.display = "none"; box.innerHTML = ""; } if (input) input.setAttribute("aria-expanded", "false"); }
 function showTopicSuggestions(query) {
-    const input = document.getElementById("topicSearch");
-    const box = ensureSuggestionBox();
-    const normalized = normalizeSearchText(query);
-    if (!input || !box || normalized.length < 1) { hideTopicSuggestions(); return []; }
-
-    const matches = Object.entries(topics)
-        .map(([id, topic]) => ({ id, topic, score: calculateSearchScore(id, topic, query) }))
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score || (a.topic.title || a.id).localeCompare(b.topic.title || b.id))
-        .slice(0, 6);
-
+    const input = document.getElementById("topicSearch"), box = ensureSuggestionBox(), normalized = normalizeSearchText(query); if (!input || !box || !normalized) { hideTopicSuggestions(); return []; }
+    const matches = Object.entries(topics).map(([id, topic]) => ({ id, topic, score: calculateSearchScore(id, topic, query) })).filter(item => item.score > 0).sort((a, b) => b.score - a.score || (a.topic.title || a.id).localeCompare(b.topic.title || b.id)).slice(0, 6);
     if (!matches.length) { hideTopicSuggestions(); return []; }
-    box.innerHTML = matches.map(({ id, topic }, index) => `
-        <button type="button" role="option" aria-selected="false" data-suggestion-index="${index}" data-topic-id="${escapeHTML(id)}"
-            style="display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:11px 13px;border:0;border-bottom:1px solid rgba(128,128,128,.18);background:transparent;color:inherit;cursor:pointer;font:inherit;">
-            <span aria-hidden="true">${escapeHTML(topic.icon || "💻")}</span>
-            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong>${escapeHTML(topic.title || id)}</strong><small style="opacity:.72">${escapeHTML(topic.category || "Technology")}</small></span>
-        </button>`).join("");
-    box.style.display = "block";
-    input.setAttribute("aria-expanded", "true");
-    return matches;
+    box.innerHTML = matches.map(({ id, topic }, index) => `<button type="button" role="option" aria-selected="false" data-suggestion-index="${index}" data-topic-id="${escapeHTML(id)}" style="display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:11px 13px;border:0;border-bottom:1px solid currentColor;background:Canvas;color:CanvasText;cursor:pointer;font:inherit"><span aria-hidden="true">${escapeHTML(topic.icon || "💻")}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong>${escapeHTML(topic.title || id)}</strong><small>${escapeHTML(topic.category || "Technology")}</small></span></button>`).join("");
+    box.style.display = "block"; input.setAttribute("aria-expanded", "true"); return matches;
 }
-
-function chooseTopicSuggestion(topicId) {
-    const input = document.getElementById("topicSearch");
-    const topic = topics[topicId];
-    if (input && topic) input.value = topic.title || topicId;
-    hideTopicSuggestions();
-    openTopic(topicId);
-    const results = document.getElementById("searchResults");
-    if (results) results.style.display = "";
-    setSearchStatus(`Opened ${topic ? topic.title : topicId}`);
+function chooseTopicSuggestion(topicId) { const input = document.getElementById("topicSearch"), topic = topics[topicId]; if (!topic) return; if (input) input.value = topic.title || topicId; hideTopicSuggestions(); searchTopics(); openTopic(topicId); }
+function updateUrl(mutator, mode = "push") { try { const url = new URL(window.location.href); mutator(url.searchParams); window.history[mode === "replace" ? "replaceState" : "pushState"]({}, "", url); } catch (error) {} }
+function setView(kind, value, entries, options = {}) {
+    guideState.kind = kind; guideState.value = value || ""; guideState.entries = entries; guideState.visibleCount = TOPIC_RESULT_LIMIT;
+    renderResults(entries, options.emptyMessage, { limit: options.limit });
+    resetViewer();
 }
-
-function searchTopics() {
-    const input = document.getElementById("topicSearch");
-    const results = document.getElementById("searchResults");
-    if (!input) return;
-    const originalQuery = input.value.trim();
-    hideTopicSuggestions();
-
-    // Homepage search routes to Learn, where results are rendered.
-    if (!results) {
-        if (originalQuery) window.location.href = `learn.html?search=${encodeURIComponent(originalQuery)}`;
-        else window.location.href = "learn.html";
-        return;
-    }
-
-    if (!originalQuery) {
-        renderResults(Object.entries(topics), "Search for a topic or choose a category.");
-        resetViewer();
-        setSearchStatus(`${Object.keys(topics).length} topics available`);
-        return;
-    }
-
-    const ranked = Object.entries(topics)
-        .map(([id, topic]) => ({ id, topic, score: calculateSearchScore(id, topic, originalQuery) }))
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score || (a.topic.title || a.id).localeCompare(b.topic.title || b.id));
-
-    renderResults(ranked.map(item => [item.id, item.topic]), `We couldn't find “${originalQuery}”. Try a shorter term, a synonym, or one of the suggested topics.`);
-    if (ranked.length) {
-        setSearchStatus(`${ranked.length} ${ranked.length === 1 ? "topic" : "topics"} found for “${originalQuery}”`);
-    } else {
-        resetViewer();
-        setSearchStatus(`No exact matches for “${originalQuery}”. Check the spelling or try another term.`);
-    }
-
-    const exactId = findTopicId(originalQuery);
-    if (exactId && ranked.length && ranked[0].id === exactId) openTopic(exactId, false);
-    else resetViewer();
+function searchTopics(options = {}) {
+    const input = document.getElementById("topicSearch"), results = document.getElementById("searchResults"); if (!input) return; const query = input.value.trim(); hideTopicSuggestions();
+    if (!results) { if (query) window.location.href = `learn.html?search=${encodeURIComponent(query)}`; else window.location.href = "learn.html"; return; }
+    if (!query) { const entries = Object.entries(topics); setView("all", "", entries, { heading: "Browse all topics", description: "Choose a topic below to begin learning." }); setSearchStatus(`${entries.length} topics available; showing the first ${Math.min(entries.length, TOPIC_RESULT_LIMIT)}`); updateUrl(params => { params.delete("search"); params.delete("topic"); params.delete("category"); }, options.replace ? "replace" : "push"); return; }
+    const ranked = Object.entries(topics).map(([id, topic]) => ({ id, topic, score: calculateSearchScore(id, topic, query) })).filter(item => item.score > 0).sort((a, b) => b.score - a.score || (a.topic.title || a.id).localeCompare(b.topic.title || b.id)).map(item => [item.id, item.topic]);
+    setView("search", query, ranked, { heading: ranked.length ? `Search results for “${query}”` : "No matching topics", description: ranked.length ? "Choose a topic to read its explanation." : `We couldn't find “${query}”. Try a shorter term, a synonym, or one of the suggestions.`, emptyMessage: `We couldn't find “${query}”. Try a shorter term, a synonym, or one of the suggestions.` });
+    updateUrl(params => { params.set("search", query); params.delete("topic"); params.delete("category"); }, options.replace ? "replace" : "push");
 }
-
-function openTopic(topicId, updateUrl = true) {
-    const id = findTopicId(topicId);
-    const topic = id ? topics[id] : null;
-    const viewer = document.getElementById("topicViewer");
-
-    if (!topic || !viewer) {
-        if (viewer) {
-            viewer.innerHTML = `<div class="lesson"><h2>Topic not found</h2><p>Try searching for a related term or choose a topic from the list.</p><button type="button" onclick="backToResults()">← Back to topics</button></div>`;
-        }
-        return;
-    }
-
-    const related = (Array.isArray(topic.related) ? topic.related : [])
-        .filter(relatedId => topics[relatedId])
-        .map(relatedId => `
-            <button type="button" class="related-topic-button" onclick="openTopic('${escapeHTML(relatedId)}')">
-                ${escapeHTML(topics[relatedId].icon || "💻")} ${escapeHTML(topics[relatedId].title || relatedId)}
-            </button>`).join("");
-
-    const keyPoints = (Array.isArray(topic.keyPoints) ? topic.keyPoints : [])
-        .map(point => `<li>${escapeHTML(point)}</li>`).join("");
-
-    const learningSteps = [
-        `Understand the definition of ${topic.title || id}.`,
-        "Review how it works and what other systems it depends on.",
-        "Explore the real-world example and key points.",
-        "Open a related topic to build on what you learned."
-    ].map((step, index) => `<li><span class="learning-step-number">${index + 1}</span><div>${escapeHTML(step)}</div></li>`).join("");
-
-    viewer.style.display = "";
-    viewer.innerHTML = `
-        <article class="topic-page">
-            <button type="button" class="back-to-results" onclick="backToResults()">← Back to Results</button>
-            <div class="topic-header">
-                <div class="topic-icon">${escapeHTML(topic.icon || "💻")}</div>
-                <div><h2>${escapeHTML(topic.title || id)}</h2><p class="topic-category"><strong>Category:</strong> ${escapeHTML(topic.category || "Technology")}</p></div>
-            </div>
-            <hr>
-            ${topic.quickAnswer ? `<section class="topic-section"><h3>📖 What Is It?</h3><p>${escapeHTML(topic.quickAnswer)}</p></section>` : ""}
-            ${topic.howItWorks ? `<section class="topic-section"><h3>⚙️ How It Works</h3><p>${escapeHTML(topic.howItWorks)}</p></section>` : ""}
-            ${topic.whyItMatters ? `<section class="topic-section"><h3>🎯 Why It Matters</h3><p>${escapeHTML(topic.whyItMatters)}</p></section>` : ""}
-            ${topic.example ? `<section class="topic-section"><h3>💡 Real-World Example</h3><p>${escapeHTML(topic.example)}</p></section>` : ""}
-            ${topic.deepDive ? `<section class="topic-section"><h3>🔬 Deeper Explanation</h3><p>${escapeHTML(topic.deepDive)}</p></section>` : ""}
-            <section class="topic-section learning-path"><h3>🚀 How to Get Started</h3><p>Follow these steps to build your knowledge of <strong>${escapeHTML(topic.title || id)}</strong>.</p><ol class="learning-path-list">${learningSteps}</ol></section>
-            ${keyPoints ? `<section class="topic-section"><h3>🧠 Key Things to Remember</h3><ul class="topic-key-points">${keyPoints}</ul></section>` : ""}
-            ${related ? `<section class="topic-section"><h3>🔗 Related Topics</h3><p>Continue exploring related computer and technology topics.</p><div class="topics">${related}</div></section>` : ""}
-        </article>`;
-
-    if (updateUrl) {
-        try {
-            const url = new URL(window.location.href);
-            url.searchParams.set("topic", id);
-            url.searchParams.delete("search");
-            url.searchParams.delete("category");
-            window.history.replaceState({}, "", url);
-        } catch (error) { /* URL updates are optional; lesson still opens. */ }
-    }
+function openTopic(topicId, updateUrlFlag = true) {
+    const id = findTopicId(topicId), topic = id ? topics[id] : null, viewer = document.getElementById("topicViewer"); if (!viewer) return;
+    if (!topic) { viewer.style.display = ""; viewer.innerHTML = `<div class="lesson"><h2>Topic not found</h2><p>Try searching for a related term or choose a topic from the list.</p><button type="button" data-back-results>← Back to topics</button></div>`; return; }
+    const related = (Array.isArray(topic.related) ? topic.related : []).map(resolveRelatedId).filter((value, index, array) => value && value !== id && array.indexOf(value) === index).map(relatedId => `<button type="button" class="related-topic-button" data-topic-id="${escapeHTML(relatedId)}">${escapeHTML(topics[relatedId].icon || "💻")} ${escapeHTML(topics[relatedId].title || relatedId)}</button>`).join("");
+    const keyPoints = (Array.isArray(topic.keyPoints) ? topic.keyPoints : []).map(point => `<li>${escapeHTML(point)}</li>`).join("");
+    viewer.style.display = ""; viewer.innerHTML = `<article class="topic-page"><button type="button" class="back-to-results" data-back-results>← Back to Results</button><div class="topic-header"><div class="topic-icon">${escapeHTML(topic.icon || "💻")}</div><div><h2>${escapeHTML(topic.title || id)}</h2><p class="topic-category"><strong>Category:</strong> ${escapeHTML(topic.category || "Technology")}</p></div></div><hr>${topic.quickAnswer ? `<section class="topic-section"><h3>📖 What Is It?</h3><p>${escapeHTML(topic.quickAnswer)}</p></section>` : ""}${topic.howItWorks ? `<section class="topic-section"><h3>⚙️ How It Works</h3><p>${escapeHTML(topic.howItWorks)}</p></section>` : ""}${topic.whyItMatters ? `<section class="topic-section"><h3>🎯 Why It Matters</h3><p>${escapeHTML(topic.whyItMatters)}</p></section>` : ""}${topic.example ? `<section class="topic-section"><h3>💡 Real-World Example</h3><p>${escapeHTML(topic.example)}</p></section>` : ""}${topic.deepDive ? `<section class="topic-section"><h3>🔬 Deeper Explanation</h3><p>${escapeHTML(topic.deepDive)}</p></section>` : ""}${keyPoints ? `<section class="topic-section"><h3>🧠 Key Things to Remember</h3><ul class="topic-key-points">${keyPoints}</ul></section>` : ""}${related ? `<section class="topic-section"><h3>🔗 Related Topics</h3><p>Continue exploring related topics.</p><div class="topics">${related}</div></section>` : ""}</article>`;
+    const results = document.getElementById("searchResults"); if (results) results.style.display = "none"; const status = document.getElementById("searchStatus"); if (status) status.style.display = "none";
+    if (updateUrlFlag) updateUrl(params => { params.set("topic", id); params.delete("search"); params.delete("category"); });
     viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
-function closeTopic() {
-    backToResults();
+function closeTopic() { backToResults(); }
+function backToResults(options = {}) {
+    const results = document.getElementById("searchResults"); if (guideState.kind === "search") { const input = document.getElementById("topicSearch"); if (input) input.value = guideState.value; }
+    if (guideState.kind === "category") { const input = document.getElementById("topicSearch"); if (input) input.value = ""; }
+    resetViewer(); if (results) results.style.display = ""; const status = document.getElementById("searchStatus"); if (status) status.style.display = ""; renderResults(guideState.entries, "Search for a topic or choose a category.");
+    updateUrl(params => { params.delete("topic"); params.delete("search"); params.delete("category"); if (guideState.kind === "search") params.set("search", guideState.value); if (guideState.kind === "category") params.set("category", guideState.value); }, options.replace ? "replace" : "push"); if (results) results.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
-function backToResults() {
-    resetViewer();
-    const results = document.getElementById("searchResults");
-    const status = document.getElementById("searchStatus");
-    if (results) results.style.display = "";
-    if (status) status.style.display = "";
-    try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete("topic");
-        window.history.replaceState({}, "", url);
-    } catch (error) { /* Ignore URL support errors. */ }
-    if (results) results.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 function getCategoryMatches(categoryName) {
-    const category = normalizeSearchText(categoryName);
-    const all = Object.entries(topics);
-
-    /* These are grouped browse views, not necessarily literal database categories. */
-    if (category === "computers" || category === "computers and hardware") {
-        return all.filter(([id, topic]) => normalizeSearchText(topic.category) === "computers" || /hardware|computer/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)}`));
-    }
-    if (category === "operating systems") {
-        return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category || /operating system|windows|linux|macos|kernel|driver/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)}`));
-    }
-    if (category === "internet and networking" || category === "internet networking") {
-        return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category || /internet|network|wifi|wi fi|dns|router|ip address|ethernet|server|http|https|tcp|udp|cloud/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)} ${(topic.keywords || []).map(normalizeSearchText).join(" ")}`));
-    }
-    if (category === "programming" || category === "programming and data") {
-        return all.filter(([id, topic]) => normalizeSearchText(topic.category) === "programming" || /program|coding|code|algorithm|database|data|python|javascript|api|software development/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)} ${(topic.keywords || []).map(normalizeSearchText).join(" ")}`));
-    }
-    if (category === "artificial intelligence" || category === "ai and modern technology") {
-        return all.filter(([id, topic]) => /artificial intelligence|machine learning|deep learning|neural network|generative ai|language model|robotics|internet of things|cloud computing|virtual reality|augmented reality/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)} ${(topic.keywords || []).map(normalizeSearchText).join(" ")}`) || normalizeSearchText(topic.category) === "technology");
-    }
-    if (category === "modern technology" || category === "technology") {
-        return all.filter(([id, topic]) => normalizeSearchText(topic.category) === "technology" || /artificial intelligence|machine learning|cloud computing|internet of things|virtual reality|augmented reality|quantum computing/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)}`));
-    }
-    if (category === "cybersecurity") {
-        return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category || /cybersecurity|security|malware|phishing|encryption|firewall|authentication|password|vulnerability|ransomware|privacy/.test(`${normalizeSearchText(id)} ${normalizeSearchText(topic.title)} ${(topic.keywords || []).map(normalizeSearchText).join(" ")}`));
-    }
+    const category = normalizeSearchText(categoryName), all = Object.entries(topics), text = ([id, topic]) => `${normalizeSearchText(id)} ${normalizeSearchText(topic.title)} ${(topic.keywords || []).map(normalizeSearchText).join(" ")}`;
+    if (category === "computers" || category === "computers and hardware") return all.filter(([id, topic]) => normalizeSearchText(topic.category) === "computers" || /hardware|computer/.test(text([id, topic])));
+    if (category === "operating systems") return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category || /operating system|windows|linux|macos|kernel|driver/.test(text([id, topic])));
+    if (category === "internet and networking" || category === "internet networking") return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category || /internet|network|wifi|dns|router|ip address|ethernet|server|http|https|tcp|udp|cloud/.test(text([id, topic])));
+    if (category === "programming" || category === "programming and data") return all.filter(([id, topic]) => normalizeSearchText(topic.category) === "programming" || /program|coding|code|algorithm|database|data|python|javascript|api|software development/.test(text([id, topic])));
+    if (category === "artificial intelligence" || category === "ai and modern technology") return all.filter(([id, topic]) => /artificial intelligence|machine learning|deep learning|neural network|generative ai|language model|robotics|internet of things|cloud computing|virtual reality|augmented reality/.test(text([id, topic])) || normalizeSearchText(topic.category) === "technology");
+    if (category === "modern technology" || category === "technology") return all.filter(([id, topic]) => normalizeSearchText(topic.category) === "technology" || /artificial intelligence|machine learning|cloud computing|internet of things|virtual reality|augmented reality|quantum computing/.test(text([id, topic])));
+    if (category === "cybersecurity") return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category || /cybersecurity|security|malware|phishing|encryption|firewall|authentication|password|vulnerability|ransomware|privacy/.test(text([id, topic])));
     return all.filter(([id, topic]) => normalizeSearchText(topic.category) === category);
 }
-
-function showCategory(categoryName) {
-    hideTopicSuggestions();
-    const input = document.getElementById("topicSearch");
-    if (input) input.value = "";
-    const matches = getCategoryMatches(categoryName);
-    renderResults(matches, `There are no topics listed for ${categoryName} yet.`);
-    const viewer = document.getElementById("topicViewer");
-    if (viewer) {
-        viewer.innerHTML = `<div class="lesson"><h2>${escapeHTML(categoryName)}</h2><p>Choose a topic below to begin learning.</p></div>`;
-    }
-    try {
-        const url = new URL(window.location.href);
-        url.searchParams.set("category", categoryName);
-        url.searchParams.delete("topic");
-        url.searchParams.delete("search");
-        window.history.replaceState({}, "", url);
-    } catch (error) { /* Category view still works without URL updates. */ }
-    const results = document.getElementById("searchResults");
-    if (results) results.scrollIntoView({ behavior: "smooth", block: "start" });
+function showCategory(categoryName, options = {}) {
+    hideTopicSuggestions(); const input = document.getElementById("topicSearch"); if (input) input.value = ""; const matches = getCategoryMatches(categoryName);
+    setView("category", categoryName, matches, { heading: categoryName, description: "Choose a topic below to begin learning.", emptyMessage: `There are no topics listed for ${categoryName} yet.` });
+    updateUrl(params => { params.set("category", categoryName); params.delete("topic"); params.delete("search"); }, options.replace ? "replace" : "push"); const results = document.getElementById("searchResults"); if (results) results.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
+function applyUrlState(replace = true) {
+    const results = document.getElementById("searchResults"), input = document.getElementById("topicSearch"); if (!results) return;
+    const params = new URLSearchParams(window.location.search), topicParam = params.get("topic"), searchParam = params.get("search"), categoryParam = params.get("category");
+    if (topicParam) { const id = findTopicId(topicParam); if (id) { if (input) input.value = ""; if (!guideState.entries.length) guideState.entries = Object.entries(topics); openTopic(id, false); } else { if (input) input.value = topicParam; setView("search", topicParam, [], { emptyMessage: `We couldn't find the topic “${topicParam}”.` }); } return; }
+    if (searchParam) { if (input) input.value = searchParam; searchTopics({ replace }); return; }
+    if (categoryParam) { showCategory(categoryParam, { replace }); return; }
+    if (input) input.value = ""; setView("all", "", Object.entries(topics), { heading: "Browse all topics", description: "Choose a topic below to begin learning." }); setSearchStatus(`${Object.keys(topics).length} topics available; showing the first ${Math.min(Object.keys(topics).length, TOPIC_RESULT_LIMIT)}`);
+}
 function initializeComputerGuide() {
-    const searchInput = document.getElementById("topicSearch");
-    const results = document.getElementById("searchResults");
-    const params = new URLSearchParams(window.location.search);
-
-    if (!results) return; // This is the homepage; its inline search functions handle navigation.
-
+    const searchInput = document.getElementById("topicSearch"), results = document.getElementById("searchResults"); if (!results) return;
     if (searchInput) {
-        searchInput.setAttribute("aria-label", "Search Computer Guide topics");
-        ensureSuggestionBox();
-        searchInput.addEventListener("input", () => showTopicSuggestions(searchInput.value));
-        searchInput.addEventListener("focus", () => {
-            if (searchInput.value.trim()) showTopicSuggestions(searchInput.value);
+        searchInput.setAttribute("aria-label", "Search Computer Guide topics"); ensureSuggestionBox();
+        searchInput.addEventListener("input", () => showTopicSuggestions(searchInput.value)); searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) showTopicSuggestions(searchInput.value); });
+        searchInput.addEventListener("keydown", event => { const box = document.getElementById("topicSuggestions"), options = box ? Array.from(box.querySelectorAll("button[data-topic-id]")) : [], active = box ? box.querySelector('button[aria-selected="true"]') : null; let index = active ? options.indexOf(active) : -1;
+            if ((event.key === "ArrowDown" || event.key === "ArrowUp") && options.length) { event.preventDefault(); index = event.key === "ArrowDown" ? (index + 1) % options.length : (index <= 0 ? options.length - 1 : index - 1); options.forEach((button, i) => { button.setAttribute("aria-selected", String(i === index)); button.style.background = i === index ? "Highlight" : "Canvas"; button.style.color = i === index ? "HighlightText" : "CanvasText"; }); }
+            else if (event.key === "Enter") { event.preventDefault(); if (active) chooseTopicSuggestion(active.dataset.topicId); else searchTopics(); } else if (event.key === "Escape") hideTopicSuggestions();
         });
-        searchInput.addEventListener("keydown", event => {
-            const box = document.getElementById("topicSuggestions");
-            const options = box ? Array.from(box.querySelectorAll("button[data-topic-id]")) : [];
-            const active = box ? box.querySelector('button[aria-selected="true"]') : null;
-            let index = active ? options.indexOf(active) : -1;
-            if (event.key === "ArrowDown" && options.length) {
-                event.preventDefault();
-                index = (index + 1) % options.length;
-                options.forEach((button, i) => button.setAttribute("aria-selected", String(i === index)));
-                options[index].style.background = "rgba(128,128,128,.18)";
-                options.forEach((button, i) => { if (i !== index) button.style.background = "transparent"; });
-            } else if (event.key === "ArrowUp" && options.length) {
-                event.preventDefault();
-                index = index <= 0 ? options.length - 1 : index - 1;
-                options.forEach((button, i) => { button.setAttribute("aria-selected", String(i === index)); button.style.background = i === index ? "rgba(128,128,128,.18)" : "transparent"; });
-            } else if (event.key === "Enter") {
-                event.preventDefault();
-                if (active) chooseTopicSuggestion(active.dataset.topicId);
-                else searchTopics();
-            } else if (event.key === "Escape") {
-                hideTopicSuggestions();
-            }
-        });
-        document.addEventListener("click", event => {
-            const box = document.getElementById("topicSuggestions");
-            if (!box || (event.target !== searchInput && !box.contains(event.target))) hideTopicSuggestions();
-        });
-        const suggestionBox = ensureSuggestionBox();
-        if (suggestionBox) suggestionBox.addEventListener("click", event => {
-            const button = event.target.closest("button[data-topic-id]");
-            if (button) chooseTopicSuggestion(button.dataset.topicId);
-        });
+        document.addEventListener("click", event => { const box = document.getElementById("topicSuggestions"); if (!box || (event.target !== searchInput && !box.contains(event.target))) hideTopicSuggestions(); });
     }
-
-    const urlTopic = params.get("topic");
-    const urlSearch = params.get("search");
-    const urlCategory = params.get("category");
-
-    if (urlTopic) {
-        const topicId = findTopicId(urlTopic);
-        if (topicId) {
-            renderResults(Object.entries(topics), "Choose another topic below.");
-            openTopic(topicId, false);
-        } else {
-            renderResults([], `We couldn't find the topic “${urlTopic}”. Try searching for it below.`);
-            if (searchInput) searchInput.value = urlTopic;
-        }
-        return;
-    }
-
-    if (urlSearch) {
-        if (searchInput) searchInput.value = urlSearch;
-        searchTopics();
-        return;
-    }
-
-    if (urlCategory) {
-        showCategory(urlCategory);
-        return;
-    }
-
-    renderResults(Object.entries(topics), "Search for a topic or choose a category.");
-    setSearchStatus(`${Object.keys(topics).length} topics available`);
+    document.addEventListener("click", event => {
+        const suggestion = event.target.closest("#topicSuggestions [data-topic-id]");
+        if (suggestion) { event.preventDefault(); chooseTopicSuggestion(suggestion.dataset.topicId); return; }
+        const more = event.target.closest("[data-show-more]");
+        if (more) { guideState.visibleCount += TOPIC_RESULT_LIMIT; renderResults(guideState.entries); return; }
+        const topicButton = event.target.closest("[data-topic-id]");
+        if (topicButton) { event.preventDefault(); openTopic(topicButton.dataset.topicId); return; }
+        const back = event.target.closest("[data-back-results]"); if (back) { event.preventDefault(); backToResults(); }
+    });
+    window.addEventListener("popstate", () => applyUrlState(true)); applyUrlState(true);
 }
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeComputerGuide, { once: true });
-} else {
-    initializeComputerGuide();
-}
+function openLearnTopic(topic) { const id = findTopicId(topic); if (id) window.location.href = `learn.html?topic=${encodeURIComponent(id)}`; else window.location.href = `learn.html?search=${encodeURIComponent(String(topic || ""))}`; }
+function searchFromHome() { const input = document.getElementById("homeSearch"), query = input ? input.value.trim() : ""; window.location.href = query ? `learn.html?search=${encodeURIComponent(query)}` : "learn.html"; }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeComputerGuide, { once: true }); else initializeComputerGuide();
