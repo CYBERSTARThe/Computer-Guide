@@ -9,12 +9,14 @@ Computer Guide is a free educational website designed to make computers and mode
 ## 🚀 Features
 
 - 🔍 Search for computer and technology topics
-- 📚 Explore 100+ technology topics
+- 📚 Explore 120+ technology topics
 - 💻 Learn about computer hardware and operating systems
 - 🌐 Understand the internet, networking, and DNS
 - 💻 Explore programming and databases
 - 🤖 Discover artificial intelligence and modern technology
-- 🔐 Learn cybersecurity fundamentals
+- 🔐 Learn cybersecurity fundamentals, passkeys, MFA, and safer home networking
+- 💾 Plan backups and compare storage, USB-C, and Thunderbolt
+- 📡 Explore sensors, microcontrollers, accessibility, and troubleshooting
 - 📱 Simple, responsive website design
 
 ## 📖 Explore the Knowledge Base
@@ -35,6 +37,20 @@ Topics cover:
 - CSS3
 - JavaScript
 - GitHub Pages
+
+## Run locally
+
+Serve the repository root with any static HTTP server, for example:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/`. No build step is required. To check lesson data, related links, and search helpers with Node.js 18 or later, run:
+
+```sh
+node --test tests/content.test.js
+```
 
 ## 🎯 Our Mission
 
